@@ -12,56 +12,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0a0a;
-    --surface: #111;
-    --border: #222;
-    --accent: #c8a96e;
-    --accent2: #4a9eff;
-    --text: #e8e8e8;
-    --muted: #555;
-    --done: #1a2e1a;
-    --done-border: #3d7a3d;
+    --bg: #0a0a0a; --surface: #111; --border: #222;
+    --accent: #c8a96e; --accent2: #4a9eff; --text: #e8e8e8;
+    --muted: #555; --done: #1a2e1a; --done-border: #3d7a3d;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh; }
   body::before {
     content: ''; position: fixed; inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 1000;
+    pointer-events: none; z-index: 999;
   }
   .wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
   header { padding: 36px 20px 0; max-width: 480px; margin: 0 auto; }
-  .header-row { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 6px; }
+  .header-row { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 6px; }
+  .header-left { display: flex; align-items: baseline; gap: 10px; }
   h1 { font-family: 'Bebas Neue', sans-serif; font-size: 52px; letter-spacing: 4px; color: var(--accent); line-height: 1; }
   .subtitle { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; }
   .meta { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 24px; }
   .meta span { color: var(--accent); }
-
-  /* Progress */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; }
+  .tab { flex: 1; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); cursor: pointer; text-align: center; letter-spacing: 1px; transition: all .2s; }
+  .tab.active { border-color: var(--accent); color: var(--accent); }
+  .view { display: none; }
+  .view.active { display: block; }
   .prog-wrap { margin-bottom: 28px; }
   .prog-bar-bg { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
   .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .6s ease; }
   .prog-label { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); }
   .prog-label .big { color: var(--accent); font-size: 12px; }
-
-  /* Grid */
   .sec-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
   .day-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-bottom: 28px; }
   .dot { aspect-ratio: 1; border-radius: 3px; background: var(--border); cursor: default; border: 1px solid transparent; transition: all .15s; }
   .dot.done { background: var(--accent); box-shadow: 0 0 5px rgba(200,169,110,.35); }
   .dot.today { border-color: var(--accent2); animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(74,158,255,.4)}50%{box-shadow:0 0 0 4px rgba(74,158,255,0)} }
-
-  /* Habits */
   .phase-badge { display: inline-block; font-family: 'Space Mono', monospace; font-size: 9px; padding: 3px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 2px; margin-bottom: 14px; letter-spacing: 1px; }
-  .habit { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .18s; position: relative; overflow: hidden; }
+  .habit { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; transition: all .18s; position: relative; overflow: hidden; }
   .habit::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--border); transition: background .2s; }
   .habit.done::before { background: var(--accent); }
-  .habit:hover { border-color: #333; transform: translateX(2px); }
   .habit.done { background: var(--done); border-color: var(--done-border); opacity: .8; }
-  .chk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all .2s; }
+  .chk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all .2s; cursor: pointer; }
   .habit.done .chk { background: var(--accent); border-color: var(--accent); color: #000; }
-  .hinfo { flex: 1; }
+  .hinfo { flex: 1; cursor: pointer; }
   .hname { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
   .habit.done .hname { text-decoration: line-through; color: var(--muted); }
   .hdesc { font-size: 11px; color: var(--muted); line-height: 1.4; }
@@ -69,76 +62,131 @@
   .tag-mind { background: rgba(200,169,110,.12); color: var(--accent); }
   .tag-body { background: rgba(74,158,255,.12); color: var(--accent2); }
   .tag-soul { background: rgba(180,120,200,.12); color: #b478c8; }
-
-  /* CTA */
   .cta-wrap { margin-bottom: 8px; }
   .cta { width: 100%; padding: 15px; background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; border-radius: 6px; cursor: pointer; transition: all .2s; }
   .cta:hover { background: var(--accent); color: #000; }
   .cta:active { transform: scale(.98); }
   .cta.day-done { background: var(--done); border-color: var(--done-border); color: var(--done-border); cursor: default; }
   .reset-btn { background: none; border: none; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 10px; cursor: pointer; text-decoration: underline; display: block; margin-left: auto; margin-bottom: 28px; }
-
-  /* Phase guide */
   .phase-row { display: flex; gap: 12px; margin-bottom: 10px; }
   .pdays { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); width: 52px; flex-shrink: 0; padding-top: 2px; }
   .ptext { font-size: 12px; color: var(--muted); line-height: 1.5; }
   .ptext strong { color: var(--text); display: block; font-size: 12px; margin-bottom: 1px; }
-
-  /* Quote */
   .quote { padding: 24px 0 60px; border-top: 1px solid var(--border); text-align: center; }
   .quote p { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px; color: var(--muted); line-height: 1.5; }
   .quote p span { color: var(--accent); }
+
+  /* HISTORY */
+  .history-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-bottom: 20px; }
+  .h-dot { aspect-ratio: 1; border-radius: 3px; background: var(--border); border: 1px solid transparent; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 7px; color: #333; }
+  .h-dot.done { background: var(--accent); color: #6b4f00; }
+  .h-dot.today { border-color: var(--accent2); }
+  .h-dot.selected { border-color: #fff; transform: scale(1.15); }
+  .h-dot:hover { border-color: var(--accent); }
+  .day-detail { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+  .day-detail-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); letter-spacing: 2px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .toggle-done-btn { font-family: 'Space Mono', monospace; font-size: 10px; padding: 4px 10px; border-radius: 3px; cursor: pointer; transition: all .2s; }
+  .toggle-done-btn.mark { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  .toggle-done-btn.unmark { background: transparent; border: 1px solid #a03030; color: #a03030; }
+  .history-check-list { display: flex; flex-direction: column; gap: 6px; }
+  .hcheck-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border-radius: 4px; cursor: pointer; transition: background .15s; }
+  .hcheck-item:hover { background: #1a1a1a; }
+  .hcheck-box { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+  .hcheck-item.checked .hcheck-box { background: var(--accent); border-color: var(--accent); color: #000; }
+  .hcheck-label { font-size: 12px; }
+  .hcheck-item.checked .hcheck-label { text-decoration: line-through; color: var(--muted); }
+
+  /* EDIT */
+  .edit-habit-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 8px; }
+  .edit-habit-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .edit-habit-num { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); flex: 1; }
+  .delete-btn { background: none; border: none; color: #803030; font-size: 14px; cursor: pointer; padding: 2px 8px; border-radius: 3px; }
+  .delete-btn:hover { color: #c04040; }
+  .field-row { margin-bottom: 8px; }
+  .field-label { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; }
+  .field-input { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 13px; padding: 8px 10px; width: 100%; }
+  .field-input:focus { outline: none; border-color: var(--accent); }
+  .field-select { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 12px; padding: 8px 10px; width: 100%; cursor: pointer; }
+  .field-select:focus { outline: none; border-color: var(--accent); }
+  .add-habit-btn { width: 100%; padding: 12px; background: transparent; border: 1px dashed var(--border); color: var(--muted); font-family: 'Space Mono', monospace; font-size: 11px; border-radius: 6px; cursor: pointer; transition: all .2s; margin-bottom: 12px; letter-spacing: 1px; }
+  .add-habit-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .save-btn { width: 100%; padding: 14px; background: var(--accent); border: none; color: #000; font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; border-radius: 6px; cursor: pointer; margin-bottom: 8px; }
+  .save-btn:active { transform: scale(.98); }
+  .saved-toast { text-align: center; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--done-border); margin-bottom: 8px; height: 16px; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-row">
-    <h1>MONK MODE</h1>
-    <div class="subtitle">66日チャレンジ</div>
+    <div class="header-left">
+      <h1>MONK MODE</h1>
+      <div class="subtitle">66日チャレンジ</div>
+    </div>
   </div>
   <div class="meta">開始: <span id="sd">—</span> &nbsp;／&nbsp; 終了予定: <span id="ed">—</span></div>
 </header>
 
 <div class="wrap">
-  <div class="prog-wrap">
-    <div class="prog-bar-bg"><div class="prog-bar-fill" id="pb" style="width:0%"></div></div>
-    <div class="prog-label"><span class="big" id="dayLbl">DAY 0 / 66</span><span id="pct">0%</span></div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('today')">TODAY</div>
+    <div class="tab" onclick="switchTab('history')">HISTORY</div>
+    <div class="tab" onclick="switchTab('edit')">EDIT</div>
   </div>
 
-  <div class="sec-label">— 進捗マップ</div>
-  <div class="day-grid" id="grid"></div>
-
-  <div class="sec-label">— 今日のタスク</div>
-  <div class="phase-badge" id="phaseBadge">PHASE 1 — 断ち切る</div>
-  <div id="habitList"></div>
-
-  <div class="cta-wrap">
-    <button class="cta" id="ctaBtn" onclick="completeDay()">今日を完了にする</button>
+  <!-- TODAY -->
+  <div class="view active" id="view-today">
+    <div class="prog-wrap">
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="pb" style="width:0%"></div></div>
+      <div class="prog-label"><span class="big" id="dayLbl">DAY 0 / 66</span><span id="pct">0%</span></div>
+    </div>
+    <div class="sec-label">— 進捗マップ</div>
+    <div class="day-grid" id="grid"></div>
+    <div class="sec-label">— 今日のタスク</div>
+    <div class="phase-badge" id="phaseBadge"></div>
+    <div id="habitList"></div>
+    <div class="cta-wrap">
+      <button class="cta" id="ctaBtn" onclick="completeDay()">今日を完了にする</button>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">リセット</button>
+    <div class="sec-label">— フェーズガイド</div>
+    <div style="margin-bottom:28px">
+      <div class="phase-row"><div class="pdays">1〜7日</div><div class="ptext"><strong>PHASE 1 — 断ち切る</strong>ソワソワ感ピーク。SNSアプリを消し、スマホの置き場所を変える。ここが最難関。</div></div>
+      <div class="phase-row"><div class="pdays">8〜21日</div><div class="ptext"><strong>PHASE 2 — 慣れる</strong>脳が静かになり始める。時間の余裕を感じ始める。読書・歩きが習慣に。</div></div>
+      <div class="phase-row"><div class="pdays">22〜45日</div><div class="ptext"><strong>PHASE 3 — 加速する</strong>集中力が目に見えて上がる。仕事後も脳がクリア。本来の目標に時間を注げる。</div></div>
+      <div class="phase-row"><div class="pdays">46〜66日</div><div class="ptext"><strong>PHASE 4 — 定着する</strong>新しい生活が「普通」になる。66日達成で神経回路が書き換わる。</div></div>
+    </div>
+    <div class="quote"><p id="qt"></p></div>
   </div>
-  <button class="reset-btn" onclick="resetAll()">リセット</button>
 
-  <div class="sec-label">— フェーズガイド</div>
-  <div style="margin-bottom:28px">
-    <div class="phase-row"><div class="pdays">1〜7日</div><div class="ptext"><strong>PHASE 1 — 断ち切る</strong>ソワソワ感ピーク。SNSアプリを消し、スマホの置き場所を変える。ここが最難関。</div></div>
-    <div class="phase-row"><div class="pdays">8〜21日</div><div class="ptext"><strong>PHASE 2 — 慣れる</strong>脳が静かになり始める。時間の余裕を感じ始める。読書・歩きが習慣に。</div></div>
-    <div class="phase-row"><div class="pdays">22〜45日</div><div class="ptext"><strong>PHASE 3 — 加速する</strong>集中力が目に見えて上がる。仕事後も脳がクリア。本来の目標に時間を注げる。</div></div>
-    <div class="phase-row"><div class="pdays">46〜66日</div><div class="ptext"><strong>PHASE 4 — 定着する</strong>新しい生活が「普通」になる。66日達成で神経回路が書き換わる。</div></div>
+  <!-- HISTORY -->
+  <div class="view" id="view-history">
+    <div class="sec-label">— 日付をタップして編集</div>
+    <div class="history-grid" id="historyGrid"></div>
+    <div class="day-detail" id="dayDetail" style="display:none"></div>
   </div>
 
-  <div class="quote"><p id="qt">「その他大勢と同じ生活をしていては、<br><span>その他大勢の結果</span>しか得られない」</p></div>
+  <!-- EDIT -->
+  <div class="view" id="view-edit">
+    <div class="sec-label">— タスクを編集</div>
+    <div id="editList"></div>
+    <button class="add-habit-btn" onclick="addHabit()">＋ タスクを追加</button>
+    <div class="saved-toast" id="savedToast"></div>
+    <button class="save-btn" onclick="saveHabits()">保存する</button>
+    <button class="reset-btn" onclick="resetHabits()">デフォルトに戻す</button>
+  </div>
 </div>
 
 <script>
-const HABITS = [
-  {id:'sns',  name:'SNSを開かない',           desc:'アプリ削除 or PC経由のみ。Xは白黒設定も有効',  tag:'mind', phase:1},
+const DEFAULT_HABITS = [
+  {id:'sns',  name:'SNSを開かない',              desc:'アプリ削除 or PC経由のみ。Xは白黒設定も有効',  tag:'mind', phase:1},
   {id:'phone',name:'スマホをベッドに持ち込まない', desc:'寝室の外で充電する。朝一SNS防止に効く',         tag:'mind', phase:1},
-  {id:'walk', name:'8,000歩 歩く',             desc:'通勤＋昼休み歩きで無理なく達成できる',           tag:'body', phase:1},
-  {id:'water',name:'水を2L飲む',              desc:'脳のパフォーマンスに直結。塩少々で吸収アップ',   tag:'body', phase:1},
-  {id:'food', name:'加工食品を1食減らす',      desc:'完璧にしなくていい。まず1食だけ意識する',        tag:'body', phase:1},
-  {id:'med',  name:'瞑想10分',                desc:'朝か就寝前。呼吸に集中するだけでOK',             tag:'soul', phase:1},
-  {id:'read', name:'本を10分読む',             desc:'スマホの代わりに手の届く場所に本を置く',         tag:'mind', phase:2},
-  {id:'gym',  name:'筋トレ（週3〜5回の日）',  desc:'今日が筋トレ日なら実施。スクワット15回からでOK', tag:'body', phase:2},
+  {id:'walk', name:'8,000歩 歩く',               desc:'通勤＋昼休み歩きで無理なく達成できる',          tag:'body', phase:1},
+  {id:'water',name:'水を2L飲む',                 desc:'脳のパフォーマンスに直結。塩少々で吸収アップ',  tag:'body', phase:1},
+  {id:'food', name:'加工食品を1食減らす',         desc:'完璧にしなくていい。まず1食だけ意識する',       tag:'body', phase:1},
+  {id:'med',  name:'瞑想10分',                   desc:'朝か就寝前。呼吸に集中するだけでOK',            tag:'soul', phase:1},
+  {id:'read', name:'本を10分読む',               desc:'スマホの代わりに手の届く場所に本を置く',        tag:'mind', phase:2},
+  {id:'gym',  name:'筋トレ（週3〜5回の日）',     desc:'今日が筋トレ日なら実施。スクワット15回からでOK',tag:'body', phase:2},
 ];
 const QUOTES = [
   '「その他大勢と同じ生活をしていては、<br><span>その他大勢の結果</span>しか得られない」',
@@ -147,108 +195,229 @@ const QUOTES = [
   '「<span>注意力</span>を奪われることは、<br>人生の主導権を手放すことと同じ」',
   '「才能ではない。<br>一定期間<span>修行</span>したかどうかだ」',
 ];
+const KEY = 'monkmode66v3';
 
-const KEY = 'monkmode66v2';
 function gs() { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } }
 function ss(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
 function today() { return new Date().toISOString().slice(0,10); }
 function fmt(d) { return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`; }
-function currentDay(s) {
-  if (!s.startDate) return 1;
-  return Math.min(Math.floor((new Date()-new Date(s.startDate))/86400000)+1, 66);
-}
+function dateOfDay(s, n) { const d=new Date(s.startDate); d.setDate(d.getDate()+n-1); return d.toISOString().slice(0,10); }
+function currentDay(s) { if(!s.startDate) return 1; return Math.min(Math.floor((new Date()-new Date(s.startDate))/86400000)+1,66); }
 function phase(d) {
-  if (d<=7) return {n:1,label:'PHASE 1 — 断ち切る'};
-  if (d<=21) return {n:2,label:'PHASE 2 — 慣れる'};
-  if (d<=45) return {n:3,label:'PHASE 3 — 加速する'};
-  return {n:4,label:'PHASE 4 — 定着する'};
+  if(d<=7)  return {n:1,label:'PHASE 1 — 断ち切る'};
+  if(d<=21) return {n:2,label:'PHASE 2 — 慣れる'};
+  if(d<=45) return {n:3,label:'PHASE 3 — 加速する'};
+  return    {n:4,label:'PHASE 4 — 定着する'};
+}
+function getHabits(s) { return s.customHabits || DEFAULT_HABITS; }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+function switchTab(tab) {
+  ['today','history','edit'].forEach((t,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', t===tab);
+    document.getElementById('view-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='history') renderHistory();
+  if(tab==='edit') renderEdit();
 }
 
+// TODAY
 function render() {
   let s = gs();
   const td = today();
-  if (!s.startDate) { s.startDate = td; s.done = []; s.checks = {}; ss(s); }
-
-  const start = new Date(s.startDate);
-  const end = new Date(start); end.setDate(end.getDate()+65);
+  if(!s.startDate) { s.startDate=td; s.done=[]; s.checks={}; ss(s); }
+  const start=new Date(s.startDate), end=new Date(start);
+  end.setDate(end.getDate()+65);
   document.getElementById('sd').textContent = fmt(start);
   document.getElementById('ed').textContent = fmt(end);
-
-  const cd = currentDay(s);
-  const comp = (s.done||[]).length;
-  const pct = Math.round(comp/66*100);
+  const cd=currentDay(s), comp=(s.done||[]).length, pct=Math.round(comp/66*100);
   document.getElementById('pb').style.width = pct+'%';
   document.getElementById('dayLbl').textContent = `DAY ${cd} / 66`;
   document.getElementById('pct').textContent = pct+'%';
-
-  const ph = phase(cd);
+  const ph=phase(cd);
   document.getElementById('phaseBadge').textContent = ph.label;
-  document.getElementById('qt').innerHTML = QUOTES[cd % QUOTES.length];
+  document.getElementById('qt').innerHTML = QUOTES[cd%QUOTES.length];
 
-  // Grid
-  const grid = document.getElementById('grid');
-  grid.innerHTML = '';
-  for (let i=1;i<=66;i++) {
-    const d = document.createElement('div');
-    d.className = 'dot' + ((s.done||[]).includes(i)?' done':'') + (i===cd?' today':'');
-    d.title = `Day ${i}`;
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  for(let i=1;i<=66;i++){
+    const d=document.createElement('div');
+    d.className='dot'+((s.done||[]).includes(i)?' done':'')+(i===cd?' today':'');
     grid.appendChild(d);
   }
 
-  // Habits
-  const todayChecks = (s.checks||{})[td]||[];
-  const visible = HABITS.filter(h=>h.phase<=ph.n);
-  const list = document.getElementById('habitList');
-  list.innerHTML = '';
+  const habits=getHabits(s), todayChecks=(s.checks||{})[td]||[];
+  const visible=habits.filter(h=>h.phase<=ph.n);
+  const list=document.getElementById('habitList'); list.innerHTML='';
   visible.forEach(h=>{
-    const done = todayChecks.includes(h.id);
-    const el = document.createElement('div');
-    el.className = 'habit'+(done?' done':'');
-    el.innerHTML = `<div class="chk">${done?'✓':''}</div><div class="hinfo"><div class="hname">${h.name}</div><div class="hdesc">${h.desc}</div></div><div class="htag tag-${h.tag}">${h.tag.toUpperCase()}</div>`;
-    el.onclick = ()=>toggleHabit(h.id);
+    const done=todayChecks.includes(h.id);
+    const el=document.createElement('div');
+    el.className='habit'+(done?' done':'');
+    el.innerHTML=`<div class="chk" onclick="toggleHabit('${h.id}')">${done?'✓':''}</div><div class="hinfo" onclick="toggleHabit('${h.id}')"><div class="hname">${h.name}</div><div class="hdesc">${h.desc}</div></div><div class="htag tag-${h.tag}">${h.tag.toUpperCase()}</div>`;
     list.appendChild(el);
   });
 
-  // CTA
-  const alreadyDone = (s.done||[]).includes(cd);
-  const btn = document.getElementById('ctaBtn');
-  if (alreadyDone) {
-    btn.textContent = `✓ DAY ${cd} 完了！`;
-    btn.className = 'cta day-done';
-  } else {
-    btn.textContent = `今日を完了にする（${todayChecks.length}/${visible.length}）`;
-    btn.className = 'cta';
-  }
+  const alreadyDone=(s.done||[]).includes(cd);
+  const btn=document.getElementById('ctaBtn');
+  if(alreadyDone){ btn.textContent=`✓ DAY ${cd} 完了！`; btn.className='cta day-done'; }
+  else { btn.textContent=`今日を完了にする（${todayChecks.length}/${visible.length}）`; btn.className='cta'; }
 }
 
 function toggleHabit(id) {
-  let s = gs(); const td = today();
-  if (!s.checks) s.checks = {};
-  if (!s.checks[td]) s.checks[td] = [];
-  const idx = s.checks[td].indexOf(id);
-  if (idx===-1) s.checks[td].push(id); else s.checks[td].splice(idx,1);
+  let s=gs(); const td=today();
+  if(!s.checks) s.checks={};
+  if(!s.checks[td]) s.checks[td]=[];
+  const idx=s.checks[td].indexOf(id);
+  if(idx===-1) s.checks[td].push(id); else s.checks[td].splice(idx,1);
   ss(s); render();
 }
 
 function completeDay() {
-  let s = gs(); const cd = currentDay(s);
-  if ((s.done||[]).includes(cd)) return;
-  if (!s.done) s.done = [];
+  let s=gs(); const cd=currentDay(s);
+  if((s.done||[]).includes(cd)) return;
+  if(!s.done) s.done=[];
   s.done.push(cd); ss(s); render();
-  if (cd===66) setTimeout(()=>alert('🎉 66日間完走！おめでとうございます。あなたは変わりました。'),300);
+  if(cd===66) setTimeout(()=>alert('🎉 66日間完走！おめでとうございます。あなたは変わりました。'),300);
 }
 
 function resetAll() {
-  if (confirm('本当にリセットしますか？全データが消えます。')) { localStorage.removeItem(KEY); render(); }
+  if(confirm('全データをリセットしますか？')) { localStorage.removeItem(KEY); render(); }
+}
+
+// HISTORY
+let selDay = null;
+function renderHistory() {
+  let s=gs(); const cd=currentDay(s);
+  const grid=document.getElementById('historyGrid'); grid.innerHTML='';
+  for(let i=1;i<=66;i++){
+    const dot=document.createElement('div');
+    dot.className='h-dot'+((s.done||[]).includes(i)?' done':'')+(i===cd?' today':'')+(i===selDay?' selected':'');
+    dot.textContent=i;
+    dot.onclick=()=>selectHistDay(i);
+    grid.appendChild(dot);
+  }
+  if(selDay) selectHistDay(selDay);
+}
+
+function selectHistDay(n) {
+  selDay=n;
+  let s=gs();
+  const habits=getHabits(s), ph=phase(n);
+  const dateKey=dateOfDay(s,n);
+  const checks=(s.checks||{})[dateKey]||[];
+  const isDone=(s.done||[]).includes(n);
+  const visible=habits.filter(h=>h.phase<=ph.n);
+  const detail=document.getElementById('dayDetail');
+  detail.style.display='block';
+  detail.innerHTML=`
+    <div class="day-detail-title">DAY ${n} <button class="toggle-done-btn ${isDone?'unmark':'mark'}" onclick="toggleDayDone(${n})">${isDone?'完了を取り消す':'完了にする'}</button></div>
+    <div class="history-check-list">${visible.map(h=>{
+      const c=checks.includes(h.id);
+      return `<div class="hcheck-item${c?' checked':''}" onclick="toggleHistCheck(${n},'${h.id}')"><div class="hcheck-box">${c?'✓':''}</div><div class="hcheck-label">${h.name}</div></div>`;
+    }).join('')}</div>`;
+  // re-highlight selected dot
+  document.querySelectorAll('.h-dot').forEach((d,i)=>d.classList.toggle('selected',i+1===n));
+}
+
+function toggleDayDone(n) {
+  let s=gs(); if(!s.done) s.done=[];
+  const idx=s.done.indexOf(n);
+  if(idx===-1) s.done.push(n); else s.done.splice(idx,1);
+  ss(s); render(); renderHistory();
+}
+
+function toggleHistCheck(n,id) {
+  let s=gs(); const dateKey=dateOfDay(s,n);
+  if(!s.checks) s.checks={};
+  if(!s.checks[dateKey]) s.checks[dateKey]=[];
+  const idx=s.checks[dateKey].indexOf(id);
+  if(idx===-1) s.checks[dateKey].push(id); else s.checks[dateKey].splice(idx,1);
+  ss(s); selectHistDay(n); render();
+}
+
+// EDIT
+let editHabits=[];
+function renderEdit() {
+  let s=gs();
+  editHabits=JSON.parse(JSON.stringify(getHabits(s)));
+  rebuildEditList();
+}
+
+function rebuildEditList() {
+  const list=document.getElementById('editList'); list.innerHTML='';
+  editHabits.forEach((h,i)=>{
+    const card=document.createElement('div');
+    card.className='edit-habit-card';
+    card.innerHTML=`
+      <div class="edit-habit-header">
+        <div class="edit-habit-num">TASK ${i+1}</div>
+        <button class="delete-btn" onclick="deleteHabit(${i})">✕ 削除</button>
+      </div>
+      <div class="field-row">
+        <div class="field-label">タスク名</div>
+        <input class="field-input" value="${h.name.replace(/"/g,'&quot;')}" placeholder="タスク名" data-idx="${i}" data-field="name">
+      </div>
+      <div class="field-row">
+        <div class="field-label">説明</div>
+        <input class="field-input" value="${h.desc.replace(/"/g,'&quot;')}" placeholder="説明（任意）" data-idx="${i}" data-field="desc">
+      </div>
+      <div class="field-row">
+        <div class="field-label">タグ</div>
+        <select class="field-select" data-idx="${i}" data-field="tag">
+          <option value="mind" ${h.tag==='mind'?'selected':''}>MIND（集中・思考）</option>
+          <option value="body" ${h.tag==='body'?'selected':''}>BODY（身体・健康）</option>
+          <option value="soul" ${h.tag==='soul'?'selected':''}>SOUL（精神・心）</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field-label">表示フェーズ（何日目から表示）</div>
+        <select class="field-select" data-idx="${i}" data-field="phase">
+          <option value="1" ${h.phase===1?'selected':''}>PHASE 1（1日目〜）</option>
+          <option value="2" ${h.phase===2?'selected':''}>PHASE 2（8日目〜）</option>
+          <option value="3" ${h.phase===3?'selected':''}>PHASE 3（22日目〜）</option>
+          <option value="4" ${h.phase===4?'selected':''}>PHASE 4（46日目〜）</option>
+        </select>
+      </div>`;
+    // live binding
+    card.querySelectorAll('[data-field]').forEach(el=>{
+      el.addEventListener('input', e=>{
+        const idx=+e.target.dataset.idx, field=e.target.dataset.field;
+        editHabits[idx][field] = field==='phase' ? +e.target.value : e.target.value;
+      });
+      el.addEventListener('change', e=>{
+        const idx=+e.target.dataset.idx, field=e.target.dataset.field;
+        editHabits[idx][field] = field==='phase' ? +e.target.value : e.target.value;
+      });
+    });
+    list.appendChild(card);
+  });
+}
+
+function deleteHabit(i) {
+  if(!confirm(`「${editHabits[i].name}」を削除しますか？`)) return;
+  editHabits.splice(i,1); rebuildEditList();
+}
+
+function addHabit() {
+  editHabits.push({id:uid(),name:'新しいタスク',desc:'',tag:'mind',phase:1});
+  rebuildEditList();
+  setTimeout(()=>{ const cards=document.querySelectorAll('.edit-habit-card'); cards[cards.length-1].scrollIntoView({behavior:'smooth'}); },100);
+}
+
+function saveHabits() {
+  if(editHabits.some(h=>!h.name.trim())) { alert('タスク名が空のものがあります。'); return; }
+  let s=gs(); s.customHabits=editHabits; ss(s); render();
+  const t=document.getElementById('savedToast');
+  t.textContent='✓ 保存しました';
+  setTimeout(()=>t.textContent='',2000);
+}
+
+function resetHabits() {
+  if(!confirm('タスクをデフォルトに戻しますか？')) return;
+  let s=gs(); delete s.customHabits; ss(s); renderEdit(); render();
 }
 
 render();
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script>
 </body>
 </html>
