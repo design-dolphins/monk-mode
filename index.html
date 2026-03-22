@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONK MODE 66</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MONK MODE">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --border: #222;
+    --accent: #c8a96e;
+    --accent2: #4a9eff;
+    --text: #e8e8e8;
+    --muted: #555;
+    --done: #1a2e1a;
+    --done-border: #3d7a3d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 36px 20px 0; max-width: 480px; margin: 0 auto; }
+  .header-row { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 6px; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: 52px; letter-spacing: 4px; color: var(--accent); line-height: 1; }
+  .subtitle { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; }
+  .meta { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 24px; }
+  .meta span { color: var(--accent); }
+
+  /* Progress */
+  .prog-wrap { margin-bottom: 28px; }
+  .prog-bar-bg { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+  .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .6s ease; }
+  .prog-label { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); }
+  .prog-label .big { color: var(--accent); font-size: 12px; }
+
+  /* Grid */
+  .sec-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+  .day-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-bottom: 28px; }
+  .dot { aspect-ratio: 1; border-radius: 3px; background: var(--border); cursor: default; border: 1px solid transparent; transition: all .15s; }
+  .dot.done { background: var(--accent); box-shadow: 0 0 5px rgba(200,169,110,.35); }
+  .dot.today { border-color: var(--accent2); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(74,158,255,.4)}50%{box-shadow:0 0 0 4px rgba(74,158,255,0)} }
+
+  /* Habits */
+  .phase-badge { display: inline-block; font-family: 'Space Mono', monospace; font-size: 9px; padding: 3px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 2px; margin-bottom: 14px; letter-spacing: 1px; }
+  .habit { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .18s; position: relative; overflow: hidden; }
+  .habit::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--border); transition: background .2s; }
+  .habit.done::before { background: var(--accent); }
+  .habit:hover { border-color: #333; transform: translateX(2px); }
+  .habit.done { background: var(--done); border-color: var(--done-border); opacity: .8; }
+  .chk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all .2s; }
+  .habit.done .chk { background: var(--accent); border-color: var(--accent); color: #000; }
+  .hinfo { flex: 1; }
+  .hname { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .habit.done .hname { text-decoration: line-through; color: var(--muted); }
+  .hdesc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .htag { font-family: 'Space Mono', monospace; font-size: 9px; padding: 2px 6px; border-radius: 2px; flex-shrink: 0; }
+  .tag-mind { background: rgba(200,169,110,.12); color: var(--accent); }
+  .tag-body { background: rgba(74,158,255,.12); color: var(--accent2); }
+  .tag-soul { background: rgba(180,120,200,.12); color: #b478c8; }
+
+  /* CTA */
+  .cta-wrap { margin-bottom: 8px; }
+  .cta { width: 100%; padding: 15px; background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; border-radius: 6px; cursor: pointer; transition: all .2s; }
+  .cta:hover { background: var(--accent); color: #000; }
+  .cta:active { transform: scale(.98); }
+  .cta.day-done { background: var(--done); border-color: var(--done-border); color: var(--done-border); cursor: default; }
+  .reset-btn { background: none; border: none; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 10px; cursor: pointer; text-decoration: underline; display: block; margin-left: auto; margin-bottom: 28px; }
+
+  /* Phase guide */
+  .phase-row { display: flex; gap: 12px; margin-bottom: 10px; }
+  .pdays { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); width: 52px; flex-shrink: 0; padding-top: 2px; }
+  .ptext { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .ptext strong { color: var(--text); display: block; font-size: 12px; margin-bottom: 1px; }
+
+  /* Quote */
+  .quote { padding: 24px 0 60px; border-top: 1px solid var(--border); text-align: center; }
+  .quote p { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px; color: var(--muted); line-height: 1.5; }
+  .quote p span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <h1>MONK MODE</h1>
+    <div class="subtitle">66日チャレンジ</div>
+  </div>
+  <div class="meta">開始: <span id="sd">—</span> &nbsp;／&nbsp; 終了予定: <span id="ed">—</span></div>
+</header>
+
+<div class="wrap">
+  <div class="prog-wrap">
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="pb" style="width:0%"></div></div>
+    <div class="prog-label"><span class="big" id="dayLbl">DAY 0 / 66</span><span id="pct">0%</span></div>
+  </div>
+
+  <div class="sec-label">— 進捗マップ</div>
+  <div class="day-grid" id="grid"></div>
+
+  <div class="sec-label">— 今日のタスク</div>
+  <div class="phase-badge" id="phaseBadge">PHASE 1 — 断ち切る</div>
+  <div id="habitList"></div>
+
+  <div class="cta-wrap">
+    <button class="cta" id="ctaBtn" onclick="completeDay()">今日を完了にする</button>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">リセット</button>
+
+  <div class="sec-label">— フェーズガイド</div>
+  <div style="margin-bottom:28px">
+    <div class="phase-row"><div class="pdays">1〜7日</div><div class="ptext"><strong>PHASE 1 — 断ち切る</strong>ソワソワ感ピーク。SNSアプリを消し、スマホの置き場所を変える。ここが最難関。</div></div>
+    <div class="phase-row"><div class="pdays">8〜21日</div><div class="ptext"><strong>PHASE 2 — 慣れる</strong>脳が静かになり始める。時間の余裕を感じ始める。読書・歩きが習慣に。</div></div>
+    <div class="phase-row"><div class="pdays">22〜45日</div><div class="ptext"><strong>PHASE 3 — 加速する</strong>集中力が目に見えて上がる。仕事後も脳がクリア。本来の目標に時間を注げる。</div></div>
+    <div class="phase-row"><div class="pdays">46〜66日</div><div class="ptext"><strong>PHASE 4 — 定着する</strong>新しい生活が「普通」になる。66日達成で神経回路が書き換わる。</div></div>
+  </div>
+
+  <div class="quote"><p id="qt">「その他大勢と同じ生活をしていては、<br><span>その他大勢の結果</span>しか得られない」</p></div>
+</div>
+
+<script>
+const HABITS = [
+  {id:'sns',  name:'SNSを開かない',           desc:'アプリ削除 or PC経由のみ。Xは白黒設定も有効',  tag:'mind', phase:1},
+  {id:'phone',name:'スマホをベッドに持ち込まない', desc:'寝室の外で充電する。朝一SNS防止に効く',         tag:'mind', phase:1},
+  {id:'walk', name:'8,000歩 歩く',             desc:'通勤＋昼休み歩きで無理なく達成できる',           tag:'body', phase:1},
+  {id:'water',name:'水を2L飲む',              desc:'脳のパフォーマンスに直結。塩少々で吸収アップ',   tag:'body', phase:1},
+  {id:'food', name:'加工食品を1食減らす',      desc:'完璧にしなくていい。まず1食だけ意識する',        tag:'body', phase:1},
+  {id:'med',  name:'瞑想10分',                desc:'朝か就寝前。呼吸に集中するだけでOK',             tag:'soul', phase:1},
+  {id:'read', name:'本を10分読む',             desc:'スマホの代わりに手の届く場所に本を置く',         tag:'mind', phase:2},
+  {id:'gym',  name:'筋トレ（週3〜5回の日）',  desc:'今日が筋トレ日なら実施。スクワット15回からでOK', tag:'body', phase:2},
+];
+const QUOTES = [
+  '「その他大勢と同じ生活をしていては、<br><span>その他大勢の結果</span>しか得られない」',
+  '「<span>孤独になれ</span>。<br>成功したければ」',
+  '「暇だから<span>仕事をする</span>。<br>それが最強の状態だ」',
+  '「<span>注意力</span>を奪われることは、<br>人生の主導権を手放すことと同じ」',
+  '「才能ではない。<br>一定期間<span>修行</span>したかどうかだ」',
+];
+
+const KEY = 'monkmode66v2';
+function gs() { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } }
+function ss(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+function today() { return new Date().toISOString().slice(0,10); }
+function fmt(d) { return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`; }
+function currentDay(s) {
+  if (!s.startDate) return 1;
+  return Math.min(Math.floor((new Date()-new Date(s.startDate))/86400000)+1, 66);
+}
+function phase(d) {
+  if (d<=7) return {n:1,label:'PHASE 1 — 断ち切る'};
+  if (d<=21) return {n:2,label:'PHASE 2 — 慣れる'};
+  if (d<=45) return {n:3,label:'PHASE 3 — 加速する'};
+  return {n:4,label:'PHASE 4 — 定着する'};
+}
+
+function render() {
+  let s = gs();
+  const td = today();
+  if (!s.startDate) { s.startDate = td; s.done = []; s.checks = {}; ss(s); }
+
+  const start = new Date(s.startDate);
+  const end = new Date(start); end.setDate(end.getDate()+65);
+  document.getElementById('sd').textContent = fmt(start);
+  document.getElementById('ed').textContent = fmt(end);
+
+  const cd = currentDay(s);
+  const comp = (s.done||[]).length;
+  const pct = Math.round(comp/66*100);
+  document.getElementById('pb').style.width = pct+'%';
+  document.getElementById('dayLbl').textContent = `DAY ${cd} / 66`;
+  document.getElementById('pct').textContent = pct+'%';
+
+  const ph = phase(cd);
+  document.getElementById('phaseBadge').textContent = ph.label;
+  document.getElementById('qt').innerHTML = QUOTES[cd % QUOTES.length];
+
+  // Grid
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let i=1;i<=66;i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + ((s.done||[]).includes(i)?' done':'') + (i===cd?' today':'');
+    d.title = `Day ${i}`;
+    grid.appendChild(d);
+  }
+
+  // Habits
+  const todayChecks = (s.checks||{})[td]||[];
+  const visible = HABITS.filter(h=>h.phase<=ph.n);
+  const list = document.getElementById('habitList');
+  list.innerHTML = '';
+  visible.forEach(h=>{
+    const done = todayChecks.includes(h.id);
+    const el = document.createElement('div');
+    el.className = 'habit'+(done?' done':'');
+    el.innerHTML = `<div class="chk">${done?'✓':''}</div><div class="hinfo"><div class="hname">${h.name}</div><div class="hdesc">${h.desc}</div></div><div class="htag tag-${h.tag}">${h.tag.toUpperCase()}</div>`;
+    el.onclick = ()=>toggleHabit(h.id);
+    list.appendChild(el);
+  });
+
+  // CTA
+  const alreadyDone = (s.done||[]).includes(cd);
+  const btn = document.getElementById('ctaBtn');
+  if (alreadyDone) {
+    btn.textContent = `✓ DAY ${cd} 完了！`;
+    btn.className = 'cta day-done';
+  } else {
+    btn.textContent = `今日を完了にする（${todayChecks.length}/${visible.length}）`;
+    btn.className = 'cta';
+  }
+}
+
+function toggleHabit(id) {
+  let s = gs(); const td = today();
+  if (!s.checks) s.checks = {};
+  if (!s.checks[td]) s.checks[td] = [];
+  const idx = s.checks[td].indexOf(id);
+  if (idx===-1) s.checks[td].push(id); else s.checks[td].splice(idx,1);
+  ss(s); render();
+}
+
+function completeDay() {
+  let s = gs(); const cd = currentDay(s);
+  if ((s.done||[]).includes(cd)) return;
+  if (!s.done) s.done = [];
+  s.done.push(cd); ss(s); render();
+  if (cd===66) setTimeout(()=>alert('🎉 66日間完走！おめでとうございます。あなたは変わりました。'),300);
+}
+
+function resetAll() {
+  if (confirm('本当にリセットしますか？全データが消えます。')) { localStorage.removeItem(KEY); render(); }
+}
+
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
